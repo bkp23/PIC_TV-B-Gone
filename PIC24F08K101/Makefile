@@ -1,26 +1,35 @@
-# MPLAB IDE generated this makefile for use with GNU make.
-# Project: TV-B-Gone.mcp
-# Date: Wed Jul 21 08:05:43 2010
+# Makefile for building TV-B-Gone for the PIC24F08KA101 with Microchip XC16.
+# Usage:  make                         (xc16-gcc must be on your PATH)
+#         make XC16_DIR=/opt/microchip/xc16/v2.10/bin
+#         make clean
 
-AS = pic30-as.exe
-CC = pic30-gcc.exe
-LD = pic30-ld.exe
-AR = pic30-ar.exe
-HX = pic30-bin2hex.exe
-RM = rm
+MCU      = 24F08KA101
+TARGET   = TV-B-Gone
+OBJS     = main.o WORLDcodes.o
 
-TV-B-Gone.hex : TV-B-Gone.cof
-	$(HX) "TV-B-Gone.cof"
+XC16_DIR ?=
+ifneq ($(XC16_DIR),)
+  BIN = $(XC16_DIR)/
+endif
+CC = $(BIN)xc16-gcc
+HX = $(BIN)xc16-bin2hex
+RM = rm -f
 
-TV-B-Gone.cof : main.o WORLDcodes.o
-	$(CC) -mcpu=24F08KA101 "main.o" "WORLDcodes.o" -o"TV-B-Gone.cof" -Wl,-L"C:\Program Files\Microchip\MPLAB C30\lib",-Tp24F08KA101.gld,--defsym=__MPLAB_BUILD=1,-Map="TV-B-Gone.map",--report-mem
+CFLAGS  = -mcpu=$(MCU) -g -Wall -Os
+LDFLAGS = -mcpu=$(MCU) -Wl,-Tp$(MCU).gld,-Map=$(TARGET).map,--report-mem
 
-main.o : ../../../../../../program\ files/microchip/mplab\ c30/support/PIC24F/h/p24F08KA101.h ../../../../../../program\ files/microchip/mplab\ c30/support/PIC24F/h/P24Fxxxx.h main.h main.c
-	$(CC) -mcpu=24F08KA101 -x c -c "main.c" -o"main.o" -g -Wall -Os
+all : $(TARGET).hex
 
-WORLDcodes.o : main.h WORLDcodes.c
-	$(CC) -mcpu=24F08KA101 -x c -c "WORLDcodes.c" -o"WORLDcodes.o" -g -Wall -Os
+$(TARGET).hex : $(TARGET).elf
+	$(HX) $<
 
-clean : 
-	$(RM) "main.o" "WORLDcodes.o" "TV-B-Gone.cof" "TV-B-Gone.hex"
+$(TARGET).elf : $(OBJS)
+	$(CC) $(OBJS) -o $@ $(LDFLAGS)
 
+%.o : %.c main.h
+	$(CC) $(CFLAGS) -c $< -o $@
+
+clean :
+	$(RM) $(OBJS) $(TARGET).elf $(TARGET).hex $(TARGET).map
+
+.PHONY : all clean

@@ -1,8 +1,8 @@
 #define NA_CODES  // Tell WORLDcodes.c that we want North American codes
 
-// Needed for compatibility with WORLDcodes.c:
-#define uint8_t  unsigned char
-#define uint16_t unsigned int
+#include <stdint.h> // uint8_t/uint16_t, used by WORLDcodes.c
+
+// Needed for compatibility with WORLDcodes.c (AVR flash qualifier; not needed on PIC):
 #define PROGMEM
 
 // Lets us calculate the size of the NA/EU databases
@@ -31,7 +31,6 @@ void xmitCodeElement(unsigned int ontime, unsigned int offtime, unsigned int per
 void flashslowLEDx(unsigned char num_blinks);
 void quickflashLEDx(unsigned char x);
 void tvbgone_sleep();
-inline void delay_ten_us(unsigned int tenUs);
 void quickflashLED();
 void startPWM(unsigned int period);
 void stopPWM();
