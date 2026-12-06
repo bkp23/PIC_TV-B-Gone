@@ -100,7 +100,7 @@ int main(void) {
   
   // Initialize pins here !@#!!
   AD1PCFGbits.PCFG4 = 1; // Disable ANA4 (OSCI)
-  AD1PCFGbits.PCFG4 = 1; // Disable ANA5 (OSCO)
+  AD1PCFGbits.PCFG5 = 1; // Disable ANA5 (OSCO)
   _TRISB14 = 0; // Set RB14 (pin 10) to output
 
 
@@ -146,7 +146,7 @@ int main(void) {
 
   quickflashLEDx(4);
 
-  _TRISB14 = 0; // Set RB14 (pin 10) to input, just in case it's driving LED still
+  _TRISB14 = 1; // Set RB14 (pin 10) to input, just in case it's driving LED still
 
   while(1);
 }
