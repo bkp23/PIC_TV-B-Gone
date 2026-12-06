@@ -1451,7 +1451,7 @@ const struct IrCode code_na046Code PROGMEM = {
 ////////////////////////////////////////////////////////////////
 
 
-const struct IrCode *NApowerCodes[] PROGMEM = {
+const struct IrCode * const NApowerCodes[] PROGMEM = {
 	&code_na000Code,
 	&code_na001Code,
    	&code_na002Code,

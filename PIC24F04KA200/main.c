@@ -15,7 +15,10 @@
 // full WORLDcodes.c and work just fine.
 
 #include "main.h"
-#include "P24Fxxxx.h"
+#include <xc.h>
+#include <libpic30.h> // declares __delay32(unsigned long)
+
+static inline void delay_ten_us(unsigned int tenUs);
 
 
 /* PIC24F04KA200 hookup is very simple:
@@ -27,15 +30,15 @@
  *     pin 14  Vdd: 3.0V - 5.0V 
  */
 
-// _FOSCSEL(FNOSC_FRC); // use internal FRC (~8 MHz)
-_FOSCSEL(FNOSC_PRI);                            // Use external 8 MHz resonator
-_FOSC(POSCFREQ_MS & OSCIOFNC_OFF & POSCMOD_HS); // External resonator in HS (high-speed) mode
-_FWDT(FWDTEN_OFF); // disable watchdog timer
+// Configuration bits
+//#pragma config FNOSC = FRC     // use internal FRC (~8 MHz)
+#pragma config FNOSC = PRI       // Use external 8 MHz resonator
+#pragma config POSCFREQ = MS, OSCIOFNC = OFF, POSCMOD = HS // External resonator in HS (high-speed) mode
+#pragma config FWDTEN = OFF      // disable watchdog timer
 
 
-extern const struct IrCode *NApowerCodes[] PROGMEM;
+extern const struct IrCode * const NApowerCodes[] PROGMEM;
 extern const uint8_t num_NAcodes;
-extern void __delay32(unsigned int);
 
 
 
@@ -73,7 +76,7 @@ void xmitCodeElement(unsigned int ontime, unsigned int offtime, unsigned int per
 // Returns <numbits> bits from the bit array codes[] as indexed by index
 unsigned char readBits(const unsigned char codes[], unsigned char index, unsigned char numbits)
 {
-  unsigned char bitdex = index*numbits; // useful for calculations
+  unsigned int bitdex = index*numbits; // useful for calculations
   unsigned char x=0, tmp;
   int a;
 
@@ -154,9 +157,9 @@ int main(void) {
 
 
 // This function delays the specified number of 10 microseconds
-void inline delay_ten_us(unsigned int tenUs)
+static inline void delay_ten_us(unsigned int tenUs)
 {
-  __delay32(tenUs*40); // Fcy = 4MHz. That's 4 cycles/us, or 40/10us.
+  __delay32((unsigned long)tenUs * 40UL); // Fcy = 4MHz. That's 4 cycles/us, or 40/10us.
 }
 
 
